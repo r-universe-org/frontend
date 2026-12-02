@@ -228,6 +228,7 @@ function extract_json_metadata(input, pkgname){
 
 function is_indexed(description){
   var universe = description._user;
+  if(universe == 'renova-r') return false;
   if(description['_registered'] === false)
     return false; // never index remotes
   var re = new RegExp("\\S+\\.r-universe\\.dev", "i");
