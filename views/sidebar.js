@@ -21,11 +21,26 @@ function formatBytes(bytes, decimals = 2) {
   return `${bytes.toFixed(dm)}${units[i]}`;
 }
 
+// The page came from the browser cache after the cf_clearance cookie expired, so the APIs get a
+// Cloudflare challenge that fetch() can not solve. Reload once: then the page gets the challenge.
+function reload_for_challenge(res){
+  if (res.status != 403 || res.headers.get('cf-mitigated') != 'challenge') return;
+  try {
+    const last = parseInt(sessionStorage.getItem('challenge-reload') || 0);
+    if (Date.now() - last < 60000) return; //reloaded just now: don't loop
+    sessionStorage.setItem('challenge-reload', Date.now());
+  } catch (e) {
+    return; //no storage: can not guard against a loop
+  }
+  location.reload();
+}
+
 function get_url(url){
   return fetch(url).then((res) => {
     if (res.ok) {
       return res;
     }
+    reload_for_challenge(res);
     throw new Error(`HTTP ${res.status} for: ${url}`);
   });
 }
