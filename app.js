@@ -3,6 +3,7 @@ import createError from 'http-errors';
 import express from 'express';
 import logger from 'morgan';
 import cors from 'cors';
+import mcpRouter from './routes/mcp.js';
 import prepareRouter from './routes/prepare.js';
 import cacheRouter from './routes/cache.js';
 import globalApiRouter from './routes/global-api.js';
@@ -26,6 +27,7 @@ app.set('views', 'views');
 app.set('view engine', 'pug');
 //app.set('view cache', true); //enabled by default in prod?
 
+app.use(mcpRouter);
 app.use(cors())
 app.use(logger('dev'));
 

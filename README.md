@@ -47,6 +47,9 @@ The global (meta) r-universe pages are under `/_global/` for example:
  - `http://localhost:3000/_global/search`  -> https://r-universe.dev/search
  - `http://localhost:3000/_global/organizations` -> https://r-universe.dev/organizations
 
+The global server also provides read-only MCP tools for package discovery, metadata,
+dependencies and documentation. See the [MCP setup and testing guide](docs/mcp.md).
+
 This is not perfect because some of the links assume the root domain, but good enough to hack on the pages.
 
 ## Development
