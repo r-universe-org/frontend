@@ -26,7 +26,12 @@ block content
         h2.h5.card-title
           span.package-details-name.text-dark #{Package}:
           small.text-secondary.package-details-title  #{Title}
-        p.card-text.package-details-description.fst-italic !{description_to_html(Description)}
+        p.card-text.package-details-description.fst-italic
+          if _datapkg
+            span.badge.text-bg-warning.me-2.align-middle.fst-normal(data-bs-toggle="tooltip" data-bs-title='Data packages may be large and only get source and Linux builds')
+              i.fas.fa-database.me-1
+              | data package
+          | !{description_to_html(Description)}
         p
           | Authors:
           span.card-text.text-dark.package-details-author.ms-1 #{Author}
