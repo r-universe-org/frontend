@@ -11,7 +11,7 @@ export const reserved = ["", "api", "src", "bin", "stats", "articles", "builds",
 export const global_pages = ["", "scores", "manuals", "webhook", "search", "activity", "builds",
   "organizations", "repositories", "articles", "datasets", "packages", "sysdeps", "galaxy", "welcome",
   "sitemap_index.xml", "sitemap.xml", "sitemaps.xml", "mongostatus",
-  "redirect", "api", "stats", "favicon.ico", "robots.txt", "static"];
+  "redirect", "api", "mcp", "stats", "favicon.ico", "robots.txt", "static"];
 
 // The ETag of pages is based on the last time the universe or package was published.
 // Also used by /api/etags so the edge worker can revalidate pages without us.
