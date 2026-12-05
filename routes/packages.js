@@ -308,7 +308,7 @@ router.put('/api/packages/:package/:version/:type/:key', function(req, res, next
     if(type == 'src'){
       var p1 = packages.countDocuments({_type: 'src', _indexed: true, '_rundeps': pkgname});
       var p2 = get_stream_by_url_or_key(key).then(stream => extract_json_metadata(stream, pkgname));
-      var p3 = packages.find({_type: 'src', Package: pkgname, _indexed: true}).project({_user:1, _id:1}).next();
+      var p3 = packages.find({_type: 'src', Package: pkgname, _indexed: true, _user: {$ne: user}}).project({_user:1, _id:1}).next();
       return Promise.all([filedata, p1, p2, p3]);
     } else {
       return [filedata];

@@ -1,6 +1,6 @@
 if _indexed === false && _user !== 'r-multiverse' && _user !== 'r-multiverse-staging' && _user !== 'bioc-release'
   .alert.alert-warning(role="alert")
-    if _indexurl
+    if _indexurl && _indexurl != `https://${_user}.r-universe.dev/${Package}`
       i.pe-1.fa-solid.fa-triangle-exclamation
       | This package is considered a duplicate. The official version of this package is found at:
       a.alert-link.ps-1(href=_indexurl) #{_indexurl}
