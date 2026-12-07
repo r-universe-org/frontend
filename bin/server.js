@@ -16,7 +16,7 @@ var port = parseInt(process.env.PORT || '3000');
 app.set('port', port);
 
 var server = http.createServer(app);
-server.listen(port);
+server.listen(port, process.env.FRONTEND_HOST);
 server.on('error', onError);
 server.on('listening', onListening);
 

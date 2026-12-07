@@ -20,7 +20,7 @@ const production = process.env.NODE_ENV == 'production';
 /* Connect to database */
 console.log("Connecting to database....")
 const client = await MongoClient.connect(URL);
-const db = client.db('cranlike');
+const db = client.db(process.env.CRANLIKE_MONGODB_DATABASE || 'cranlike');
 export const packages = db.collection('packages');
 const universes = packages.distinct('_universes');
 console.log("Connected to MongoDB!");
@@ -258,6 +258,10 @@ function mongo_package_hash(query){
   });
 }
 
+export function search_rank(query){
+  return query.$text ? {$multiply: [{$min: [{$meta: 'textScore'}, 150]}, '$_score']} : '$_score';
+}
+
 export function mongo_search(query, limit = 100, skip = 0){
   var project = {
     Package: 1,
@@ -275,10 +279,8 @@ export function mongo_search(query, limit = 100, skip = 0){
   };
   if(query['$text']){
     project.match = {$meta: "textScore"};
-    project.rank = {$multiply:[{ $min: [{$meta: "textScore"}, 150]}, '$_score']};
-  } else {
-    project.rank = '$_score';
   }
+  project.rank = search_rank(query);
   var cursor = packages.aggregate([
     { $match: query},
     { $project: project},
@@ -634,11 +636,18 @@ export async function mongo_abi_summary(pkgname, universe){
   };
 }
 
-export function mongo_usedbyorg(pkgname, universe){
+export const reverse_dependency_index = {'_dependencies.package': 1, _id: 1};
+
+export function reverse_dependency_query(pkgname, universe){
   var query = {_type: 'src', '_dependencies.package': pkgname, '_indexed': true};
   if(universe){
     query._universes = universe;
   }
+  return query;
+}
+
+export function mongo_usedbyorg(pkgname, universe){
+  const query = reverse_dependency_query(pkgname, universe);
   var cursor = packages.aggregate([
     {$match : query},
     {$group : {
@@ -844,8 +853,8 @@ function mongo_recent_builds(days = 7){
   return cursor.toArray();
 }
 
-export function get_bucket_stream(hash){
-  return bucket.find({_id: hash}, {limit:1}).next().then(function(pkg){
+export function get_bucket_stream(hash, options = {}){
+  return bucket.find({_id: hash}, {...options, limit:1}).next().then(function(pkg){
     if(!pkg)
       throw createError(410, `File ${hash} not available (anymore)`);
     // This error happens async and cannot get caught.
@@ -1166,6 +1175,9 @@ export async function mongo_rebuild_indexes(){
   await make_index({"_user":1, "_type":1, "_registered":1, "_commit.time":1});
   await make_index({"_type":1, "_rundeps":1});
   await make_index({"_type":1, "_dependencies.package":1});
+  await packages.createIndex(reverse_dependency_index, {
+    partialFilterExpression: {_type: 'src', _indexed: true}
+  });
   await make_index({"_type":1, "_abi.imports.key":1});
   await make_index({"_type":1, "_contributors.user":1});
 
