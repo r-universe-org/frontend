@@ -138,8 +138,15 @@ function guess_tracker_url(src){
   var upstream = devurl.replace('https://github.com/r-forge/', 'https://r-forge.r-project.org/projects/');
   if(upstream.match("github.com/(bioc|cran)/") || upstream.match("git.bioconductor.org/packages/"))
     return ""; //these are mirror urls
-  if(upstream.match("github.com")){
+  var bugreports = (src.BugReports || '').trim().replace(/\/$/, '');
+  if(bugreports.toLowerCase().startsWith(upstream.toLowerCase() + '/') && !bugreports.match(/\s/)){
+    return bugreports; //explicit tracker in the same repository
+  }
+  if(upstream.match("github.com") || upstream.match("codeberg.org")){
     return upstream + '/issues';
+  }
+  if(upstream.match("gitlab.com")){
+    return upstream + '/-/issues';
   }
   return upstream;
 }
