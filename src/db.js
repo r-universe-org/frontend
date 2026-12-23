@@ -310,7 +310,7 @@ export function mongo_search(query, limit = 100, skip = 0){
 //Resolves to a cursor with the files of each package: group_package_data(doc.files) makes the package.
 export function mongo_universe_packages_cursor(user, fields, limit = 5000, all = true, skip_remotes = true){
   var query = all ? {'_universes': user} : {'_user': user};
-  var projection = build_projection(fields);
+  const fetchAfterLimit = user == 'cran' && !fields?.length;
   var postmatch = {'$or': [{indexed: true}, {'_id.user': user}]};
   if(user == 'cran'){
     postmatch = {indexed: true}; //only list indexed cran packages
@@ -318,19 +318,36 @@ export function mongo_universe_packages_cursor(user, fields, limit = 5000, all =
   if(skip_remotes){
     query._registered = true;
   }
-  var cursor = mongo_aggregate([
+  const stages = [
     {$match: query},
-    {$project: projection},
+    {$project: fetchAfterLimit ? {Package: 1, _user: 1, _indexed: 1, "_commit.time": 1} : build_projection(fields)},
     {$group : {
       _id : {'Package': '$Package', 'user':'$_user'},
       indexed: { $addToSet: "$_indexed" },
       timestamp: { $max : "$_commit.time" },
-      files: { '$push': '$$ROOT' }
+      files: { '$push': fetchAfterLimit ? '$_id' : '$$ROOT' }
     }},
     {$match: postmatch},
     {$sort : {timestamp : -1}},
     {$limit : limit}
-  ]);
+  ];
+  if(fetchAfterLimit){
+    // Fetch the full files only for groups that survive the limit, in their original order.
+    stages.push({$lookup: {
+      from: packages.collectionName,
+      localField: 'files',
+      foreignField: '_id',
+      let: {ids: '$files'},
+      pipeline: [
+        {$replaceWith: {file: '$$ROOT', pos: {$indexOfArray: ['$$ids', '$_id']}}},
+        {$sort: {pos: 1}},
+        {$replaceWith: '$file'},
+        {$unset: '_id'}
+      ],
+      as: 'files'
+    }});
+  }
+  var cursor = mongo_aggregate(stages);
   // Each document holds all files of a package (~60kB). The driver decodes a batch at once, which
   // blocked the event loop for ~1s with the default batches of 16MB (~0.1s with 50 documents)
   cursor.batchSize(50);
