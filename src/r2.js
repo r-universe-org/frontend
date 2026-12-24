@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
    Credentials are read from the same AWS_* envvars as the aws cli. */
 const R2_ENDPOINT = process.env.R2_ENDPOINT || 'https://3fcdf4a2e34a7a2e74fc8686b68acea1.r2.cloudflarestorage.com';
 const R2_BUCKET = process.env.R2_BUCKET || 'r-universe-cdn';
-const R2_PUBLIC_HOST = 'r2.ropensci.org';
+export const R2_PUBLIC_HOST = 'r2.ropensci.org';
 const R2_REGION = 'auto';
 
 function hmac_sha256(key, str){
