@@ -24,7 +24,7 @@ function update_open_issues(){
       if(data.archived){
         $('.open-issues-count').text(`ARCHIVED upstream`)
       } else if(data.open_issues !== undefined){
-        $('.open-issues-count').text(`${data.open_issues} issues`)
+        $('.open-issues-count').text(`${data.open_issues} issues + PRs`)
       }
     }).catch(function(err){
       console.log(`No upstream info: ${err}`);
