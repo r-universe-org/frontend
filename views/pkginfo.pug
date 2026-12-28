@@ -220,7 +220,7 @@ block content
             i.fas.fa-cubes.text-success
             |  #{format_count(_usedby)} packages
         if _searchresults
-          a.text-muted.badge.text-bg-light.p-1.me-1.border(target='_blank' href=`https://github.com/search?q=library%28${Package}%29&type=code` data-title='Usage in scripts' data-intro='R scripts on GitHub that use this package.')
+          a.text-muted.badge.text-bg-light.p-1.me-1.border(target='_blank' href=`https://github.com/search?q=%22library%28${Package}%29%22+path%3A%2F%5C.%28R%7Cr%7CRmd%7Crmd%7Cqmd%29%24%2F&type=code` data-title='Usage in scripts' data-intro='R scripts on GitHub that use this package.')
             i.fa-solid.fa-code
             |  #{format_count(_searchresults)} scripts
         if _downloads && _downloads.count > 0
