@@ -181,7 +181,9 @@ function send_s3_list(req, res){
 
 function get_user_bio(req, res, next){
   return summary_bio(res.locals.universe).then(function(biodata){
-    res.locals.title = `R-universe - ${res.locals.universe} (${biodata.name})`;
+    biodata = biodata || {};
+    const name = biodata.name ? ` (${biodata.name})` : '';
+    res.locals.title = `R-universe - ${res.locals.universe}${name}`;
     res.locals._social_description = biodata.description;
   }).finally(() => next());
 }
